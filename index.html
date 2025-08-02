@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Attendance Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #555;
+            border: 2px solid #e1e1e1;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .student-info {
+            background-color: #f0f7ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .student-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1976d2;
+            margin-bottom: 5px;
+        }
+
+        .student-roll {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .result-card {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-title {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .present {
+            color: #2ecc71;
+        }
+
+        .absent {
+            color: #e74c3c;
+        }
+
+        .percentage {
+            color: #667eea;
+            font-size: 32px;
+        }
+
+        .absence-breakdown {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .absence-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .absence-item:last-child {
+            border-bottom: none;
+        }
+
+        .absence-label {
+            display: flex;
+            align-items: center;
+            color: #555;
+        }
+
+        .absence-label i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .absence-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .function-icon {
+            color: #9b59b6;
+        }
+
+        .health-icon {
+            color: #e74c3c;
+        }
+
+        .weekend-icon {
+            color: #3498db;
+        }
+
+        .total-days {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            color: #1976d2;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="container">
+            <h1><i class="fas fa-calculator"></i> Advanced Attendance Calculator</h1>
+            <p class="subtitle">Calculate your attendance with detailed absence breakdown</p>
+            
+            <div class="input-section" id="inputSection">
+                <div class="input-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter your name">
+                </div>
+                
+                <div class="input-group">
+                    <label for="rollNumber">Roll Number</label>
+                    <input type="text" id="rollNumber" placeholder="Enter your roll number">
+                </div>
+                
+                <div class="input-group">
+                    <label for="totalDays">Total Number of Days</label>
+                    <input type="number" id="totalDays" min="1" placeholder="Enter total number of days">
+                </div>
+                
+                <div class="input-group">
+                    <label for="functionDays">Days Missed for Function</label>
+                    <input type="number" id="functionDays" min="0" placeholder="Enter days missed for function">
+                </div>
+                
+                <div class="input-group">
+                    <label for="healthDays">Days Missed Due to Health Issues</label>
+                    <input type="number" id="healthDays" min="0" placeholder="Enter days missed due to health">
+                </div>
+                
+                <div class="input-group">
+                    <label for="weekendDays">Days Absent Because of Weekends</label>
+                    <input type="number" id="weekendDays" min="0" placeholder="Enter days absent on weekends">
+                </div>
+                
+                <div class="error-message" id="errorMessage">Please enter valid numbers. Total days should be greater than or equal to the sum of all absences.</div>
+                
+                <button class="btn" id="calculateBtn">Calculate Attendance</button>
+            </div>
+            
+            <div class="results-section" id="resultsSection">
+                <div class="student-info">
+                    <div class="student-name" id="displayName">Student Name</div>
+                    <div class="student-roll">Roll Number: <span id="displayRoll">Roll Number</span></div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title">Attendance Summary</div>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-value present" id="presentDays">0</div>
+                            <div class="result-label">Days Present</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-value absent" id="absentDays">0</div>
+                            <div class="result-label">Days Absent</div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-item" style="margin-top: 15px;">
+                        <div class="result-value percentage" id="attendancePercentage">0%</div>
+                        <div class="result-label">Attendance Percentage</div>
+                    </div>
+                    
+                    <div class="total-days">
+                        <i class="fas fa-calendar-alt"></i> Total Days: <span id="totalDaysDisplay">0</span>
+                    </div>
+                </div>
+                
+                <div class="result-card">
+                    <div class="result-title">Absence Breakdown</div>
+                    <div class="absence-breakdown">
+                        <div class="absence-item">
+                            <div class="absence-label">
+                                <i class="fas fa-calendar function-icon"></i>
+                                Days Missed for Function
+                            </div>
+                            <div class="absence-value" id="functionDaysDisplay">0</div>
+                        </div>
+                        <div class="absence-item">
+                            <div class="absence-label">
+                                <i class="fas fa-heartbeat health-icon"></i>
+                                Days Missed Due to Health
+                            </div>
+                            <div class="absence-value" id="healthDaysDisplay">0</div>
+                        </div>
+                        <div class="absence-item">
+                            <div class="absence-label">
+                                <i class="fas fa-weekend weekend-icon"></i>
+                                Days Absent on Weekends
+                            </div>
+                            <div class="absence-value" id="weekendDaysDisplay">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="editBtn">
+                        <i class="fas fa-edit"></i> Edit Details
+                    </button>
+                    <button class="btn" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset Calculator
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Designed by Ameerunnisa</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get all input elements
+            const studentNameInput = document.getElementById('studentName');
+            const rollNumberInput = document.getElementById('rollNumber');
+            const totalDaysInput = document.getElementById('totalDays');
+            const functionDaysInput = document.getElementById('functionDays');
+            const healthDaysInput = document.getElementById('healthDays');
+            const weekendDaysInput = document.getElementById('weekendDays');
+            
+            // Get button elements
+            const calculateBtn = document.getElementById('calculateBtn');
+            const editBtn = document.getElementById('editBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            // Get sections
+            const inputSection = document.getElementById('inputSection');
+            const resultsSection = document.getElementById('resultsSection');
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // Get result display elements
+            const displayNameElement = document.getElementById('displayName');
+            const displayRollElement = document.getElementById('displayRoll');
+            const presentDaysElement = document.getElementById('presentDays');
+            const absentDaysElement = document.getElementById('absentDays');
+            const attendancePercentageElement = document.getElementById('attendancePercentage');
+            const totalDaysDisplayElement = document.getElementById('totalDaysDisplay');
+            const functionDaysDisplayElement = document.getElementById('functionDaysDisplay');
+            const healthDaysDisplayElement = document.getElementById('healthDaysDisplay');
+            const weekendDaysDisplayElement = document.getElementById('weekendDaysDisplay');
+            
+            // Calculate button click handler
+            calculateBtn.addEventListener('click', calculateAttendance);
+            
+            // Edit button click handler
+            editBtn.addEventListener('click', editDetails);
+            
+            // Reset button click handler
+            resetBtn.addEventListener('click', resetCalculator);
+            
+            // Enter key press handler for inputs
+            [studentNameInput, rollNumberInput, totalDaysInput, functionDaysInput, healthDaysInput, weekendDaysInput].forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        calculateAttendance();
+                    }
+                });
+            });
+            
+            function calculateAttendance() {
+                // Reset error message
+                errorMessage.style.display = 'none';
+                
+                // Get input values
+                const studentName = studentNameInput.value.trim();
+                const rollNumber = rollNumberInput.value.trim();
+                const totalDays = parseInt(totalDaysInput.value) || 0;
+                const functionDays = parseInt(functionDaysInput.value) || 0;
+                const healthDays = parseInt(healthDaysInput.value) || 0;
+                const weekendDays = parseInt(weekendDaysInput.value) || 0;
+                
+                // Validate inputs
+                if (!studentName) {
+                    errorMessage.textContent = 'Please enter your name';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                if (!rollNumber) {
+                    errorMessage.textContent = 'Please enter your roll number';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                if (totalDays <= 0) {
+                    errorMessage.textContent = 'Total days must be greater than 0';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                const totalAbsent = functionDays + healthDays + weekendDays;
+                
+                if (totalAbsent > totalDays) {
+                    errorMessage.textContent = 'Total days must be greater than or equal to the sum of all absences';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                // Calculate days present
+                const daysPresent = totalDays - totalAbsent;
+                
+                // Calculate attendance percentage
+                const attendancePercentage = (daysPresent / totalDays) * 100;
+                
+                // Update student info
+                displayNameElement.textContent = studentName;
+                displayRollElement.textContent = rollNumber;
+                
+                // Update results
+                presentDaysElement.textContent = daysPresent;
+                absentDaysElement.textContent = totalAbsent;
+                attendancePercentageElement.textContent = attendancePercentage.toFixed(1) + '%';
+                totalDaysDisplayElement.textContent = totalDays;
+                functionDaysDisplayElement.textContent = functionDays;
+                healthDaysDisplayElement.textContent = healthDays;
+                weekendDaysDisplayElement.textContent = weekendDays;
+                
+                // Show results section and hide input section
+                inputSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                
+                // Add animation to results
+                resultsSection.style.opacity = '0';
+                resultsSection.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    resultsSection.style.transition = 'opacity 0.5s, transform 0.5s';
+                    resultsSection.style.opacity = '1';
+                    resultsSection.style.transform = 'translateY(0)';
+                }, 10);
+            }
+            
+            function editDetails() {
+                // Show input section and hide results section
+                inputSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                // Focus on first input
+                studentNameInput.focus();
+            }
+            
+            function resetCalculator() {
+                // Reset all inputs
+                studentNameInput.value = '';
+                rollNumberInput.value = '';
+                totalDaysInput.value = '';
+                functionDaysInput.value = '';
+                healthDaysInput.value = '';
+                weekendDaysInput.value = '';
+                
+                // Show input section and hide results section
+                inputSection.style.display = 'block';
+                resultsSection.style.display = 'none';
+                
+                // Hide error message
+                errorMessage.style.display = 'none';
+                
+                // Focus on first input
+                studentNameInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
